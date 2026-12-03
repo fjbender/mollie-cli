@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [v0.10.0] — 2026-12-03
+
+### Added
+- `--card-token` flag on `payments create`, mapping to `cardToken` for Mollie Components v1 tokenized card payments
+
 ## [v0.9.0] — 2026-09-30
 
 ### Added

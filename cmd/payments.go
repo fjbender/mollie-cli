@@ -29,6 +29,7 @@ var (
 	payCreateMethod       string
 	payCreateCustomerID   string
 	payCreateSequenceType string
+	payCreateCardToken    string
 	payCreateWebhookURL   string
 	payCreateMetadata     string
 
@@ -156,6 +157,7 @@ func init() {
 	paymentsCreateCmd.Flags().StringVar(&payCreateMethod, "method", "", "Payment method, e.g. ideal, creditcard")
 	paymentsCreateCmd.Flags().StringVar(&payCreateCustomerID, "customer-id", "", "Link this payment to a Customer ID")
 	paymentsCreateCmd.Flags().StringVar(&payCreateSequenceType, "sequence-type", "", "Sequence type: oneoff, first, or recurring")
+	paymentsCreateCmd.Flags().StringVar(&payCreateCardToken, "card-token", "", "Card token (tkn_...) from Mollie Components v1 for a tokenized card payment")
 	paymentsCreateCmd.Flags().StringVar(&payCreateWebhookURL, "webhook-url", "", "Webhook URL for payment status updates (falls back to `defaults set --webhook-url`)")
 	paymentsCreateCmd.Flags().StringVar(&payCreateMetadata, "metadata", "", "Arbitrary JSON metadata to attach to the payment")
 	paymentsCreateCmd.Flags().StringVar(&payCreateCaptureMode, "capture-mode", "", "Capture mode: automatic or manual")
@@ -255,6 +257,9 @@ func runPaymentsCreate(cmd *cobra.Command, _ []string) error {
 		if v, ok := input.Str(jsonInput, "sequenceType"); ok && !cmd.Flags().Changed("sequence-type") {
 			payCreateSequenceType = v
 		}
+		if v, ok := input.Str(jsonInput, "cardToken"); ok && !cmd.Flags().Changed("card-token") {
+			payCreateCardToken = v
+		}
 		if v, ok := input.Str(jsonInput, "captureMode"); ok && !cmd.Flags().Changed("capture-mode") {
 			payCreateCaptureMode = v
 		}
@@ -329,6 +334,7 @@ func runPaymentsCreate(cmd *cobra.Command, _ []string) error {
 	req.WebhookURL = nil
 	req.CustomerID = nil
 	req.SequenceType = nil
+	req.CardToken = nil
 	req.Method = nil
 	req.CaptureMode = nil
 	req.Locale = nil
@@ -345,6 +351,9 @@ func runPaymentsCreate(cmd *cobra.Command, _ []string) error {
 	if payCreateSequenceType != "" {
 		st := components.SequenceType(payCreateSequenceType)
 		req.SequenceType = &st
+	}
+	if payCreateCardToken != "" {
+		req.CardToken = &payCreateCardToken
 	}
 	if payCreateMethod != "" {
 		me := components.MethodEnum(payCreateMethod)
@@ -1013,9 +1022,6 @@ func seedPassThroughFields(req *components.PaymentRequest, m map[string]json.Raw
 	}
 	if raw, ok := m["applePayPaymentToken"]; ok {
 		strField(raw, &req.ApplePayPaymentToken)
-	}
-	if raw, ok := m["cardToken"]; ok {
-		strField(raw, &req.CardToken)
 	}
 	if raw, ok := m["voucherNumber"]; ok {
 		strField(raw, &req.VoucherNumber)

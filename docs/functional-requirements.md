@@ -87,6 +87,7 @@ Key flags for `payments create`:
 - `--method <method>` (optional, e.g. `ideal`, `creditcard`)
 - `--customer-id <id>` (optional, links payment to a Customer)
 - `--sequence-type <type>` (optional: `oneoff`, `first`, `recurring`)
+- `--card-token <token>` (optional, `tkn_...` token from Mollie Components v1 for a tokenized card payment)
 - `--webhook-url <url>` (optional)
 - `--metadata <json>` (optional JSON string)
 
